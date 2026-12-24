@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1116">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src https://*.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Market Scanner V2</title>
+<style>
+:root{color-scheme:dark;--base:#0b1116;--card:#131e27;--line:#253640;--muted:#a0b1bd;--mint:#7af5ab;--amber:#ffce80}
+*{box-sizing:border-box}body{margin:0;background:var(--base);font:15px/1.45 system-ui,sans-serif;color:#f0f6f8}main{max-width:600px;margin:auto;padding:16px 15px calc(24px + env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:3px 0 18px}h1{font-size:20px;letter-spacing:-.5px;margin:0}.sub,small,.muted{color:var(--muted);font-size:12px}.brand{display:flex;gap:10px;align-items:center}.logo{width:39px;height:39px;border:1px solid #4dbb7d;background:#153d2c;border-radius:13px;display:grid;place-items:center;font-size:23px;color:var(--mint)}button,input,select{font:inherit}button{font-weight:700;cursor:pointer;min-height:44px;border:1px solid var(--line);background:#192934;color:#f2f6f8;padding:10px 13px;border-radius:12px}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint)}button.primary{background:var(--mint);color:#072317;border:0}button.active{background:#1a3e2d;border-color:#4b9869;color:var(--mint)}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}.pad{padding:15px}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.grow{flex:1}.mode{display:flex;gap:8px;padding:10px}.mode>*{flex:1}.camera{aspect-ratio:4/3;position:relative;background:#05090c;display:grid;place-items:center;overflow:hidden}.camera video{width:100%;height:100%;object-fit:cover}.placeholder{text-align:center;padding:35px;color:var(--muted)}.placeholder b{color:#e7edf0;font-size:17px;display:block;margin:10px}.aim{position:absolute;inset:18% 15%;border:2px solid #7af5ab80;border-radius:18px;pointer-events:none;box-shadow:0 0 0 200px #0002}.aim:after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);border:1px solid var(--mint);border-radius:50%}.badge{font-size:11px;font-weight:750;border-radius:99px;padding:6px 10px;background:#23313b;color:var(--muted);white-space:nowrap}.badge.ready{background:#1c402d;color:var(--mint)}.camstate{position:absolute;left:12px;top:12px;background:#07100edd}.actions{display:flex;gap:7px;padding:10px;flex-wrap:wrap}.actions button{flex:1}.status{font-size:13px;min-height:40px;padding:12px 4px;color:var(--amber);overflow-wrap:anywhere}.green{color:var(--mint)}h2{margin:0 0 12px;font-size:16px}.settings{display:grid;gap:12px}label{display:grid;gap:5px;font-weight:600;font-size:12px}input,select{width:100%;border-radius:10px;background:#0b141c;border:1px solid #344551;color:#f3f6f8;padding:11px;min-height:44px;min-width:0}summary{cursor:pointer;font-weight:700}.divider{border-top:1px solid var(--line);margin:14px 0}.result-title{font-size:22px;font-weight:800;margin:2px 0 8px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#0d171e;padding:10px;border:1px solid var(--line);border-radius:11px;overflow-wrap:anywhere}.metric span{display:block;margin-bottom:4px;color:var(--muted);font-size:11px}.metric b{font-size:14px}.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}.links a{background:#192934;color:var(--mint);border:1px solid var(--line);border-radius:10px;text-align:center;text-decoration:none;padding:10px;font-weight:650;font-size:13px}.price{font-size:24px;color:var(--mint);font-weight:800}.preview{width:78px;height:78px;object-fit:cover;border-radius:11px;border:1px solid var(--line)}.foot{color:var(--muted);font-size:11px;text-align:center}[hidden]{display:none!important}.check{display:flex;align-items:flex-start;font-weight:400;font-size:13px;gap:9px}.check input{width:20px;min-height:20px;margin-top:2px;accent-color:var(--mint)}.result-details{white-space:pre-wrap;overflow-wrap:anywhere}.priceout{margin-top:12px}.note{font-size:12px;color:var(--amber);margin-top:8px}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><div class="logo" aria-hidden="true">⌖</div><div><h1>Market Scanner <small>V2</small></h1><div class="sub">Serbia + Global · EUR / RSD</div></div></div><span class="badge" id="connection">Local only</span></header>
+<div class="card">
+  <div class="mode"><button id="manual" class="active" aria-pressed="true">Tap to scan</button><button id="live" aria-pressed="false">Live scan</button></div>
+  <div class="camera"><video id="video" autoplay playsinline muted hidden></video><div id="placeholder" class="placeholder"><b>Camera is off</b>Start the rear camera and aim at one item.</div><div class="aim" id="aim" hidden></div><span class="badge camstate" id="camstate" hidden>CAMERA LIVE</span></div>
+  <div class="actions"><button id="camera" class="primary">Start camera</button><button id="flip" disabled>Flip</button><button id="scan" disabled>Scan item</button></div>
+  <div class="pad" id="liveControls" hidden><button class="primary" id="auto" disabled style="width:100%">Start auto analysis</button><div class="note">Sends one frame at a time, with at least 20 seconds between completed scans. Stop any time.</div></div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite">Camera works without AI. Connect your private scanner backend below to identify items.</div>
+<details class="card pad" id="setup"><summary>AI connection settings</summary><div class="settings" style="margin-top:14px">
+<label>Cloudflare Worker URL<input id="endpoint" type="url" placeholder="https://your-worker.workers.dev" autocomplete="off" spellcheck="false"></label>
+<label>Scanner access token (NOT your OpenAI API key)<input id="token" type="password" placeholder="Private scanner token" autocomplete="off" spellcheck="false"></label>
+<label class="check"><input id="consent" type="checkbox">I agree that selected camera frames will be sent to my backend and OpenAI for item identification. API usage can incur charges. Avoid faces and private documents.</label>
+<div class="row"><button class="primary grow" id="connect">Connect AI</button><button id="disconnect" disabled>Disconnect</button></div>
+<small>Only the worker address is remembered on this device. The access token is kept in memory and is cleared on reload. The OpenAI key stays on the server.</small>
+</div></details>
+<section class="card pad" id="results"><div class="row"><h2 class="grow">Identification</h2><span class="badge" id="confidence">No scan</span></div>
+<div class="row" id="itemHead" hidden><img class="preview" id="snapshot" alt="Last scanned camera frame"><div class="grow"><div id="title" class="result-title">No result</div><div class="muted" id="scanTime"></div></div></div>
+<p class="muted" id="empty">Aim the camera at a single item. There is no sample or invented result.</p>
+<div id="details" hidden><div class="grid" id="metrics"></div><div class="divider"></div><b>Visible evidence</b><div id="evidence" class="result-details"></div><div style="margin-top:10px"><b>Next check</b><div id="next" class="result-details"></div></div></div></section>
+<section class="card pad"><h2>Market research</h2><label>Product search<input id="query" placeholder="Brand and model"></label><div id="links" class="links" style="margin-top:12px" hidden></div><p class="muted">Search links open marketplaces; results, sale prices and item authenticity are not automatically verified.</p></section>
+<section class="card pad"><h2>Resale calculator</h2><div class="grid">
+<label>Asking price (RSD)<input id="buy" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 1500"></label>
+<label>EUR → RSD rate<input id="rate" type="number" min="1" step=".01" value="117.2" inputmode="decimal"></label>
+<label>Comparable low (EUR)<input id="low" type="number" min="0" step=".01" placeholder="Actual sale"></label>
+<label>Comparable high (EUR)<input id="high" type="number" min="0" step=".01" placeholder="Actual sale"></label>
+<label>Costs / fees (RSD)<input id="fees" type="number" min="0" step="1" value="0"></label>
+</div><div class="note">Enter your own comparable prices. The exchange rate is an editable example, not a live FX quote.</div><div id="priceout" class="priceout" aria-live="polite">Enter comparable prices and asking price.</div></section>
+<div class="foot">Frames are not retained by this app's backend. Provider data handling is subject to its policy. Identification is a suggestion, not authentication.</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const v=$('video');let stream=null,facing='environment',mode='manual',auto=false,timer=null,busy=false,opening=false,cameraGeneration=0,controller=null,connection=null,revision=0,lastAttempt=0,requestId=0,image=null;
+const note=(s)=>{$('status').textContent=s};
+try{$('endpoint').value=localStorage.getItem('scanner-worker-url')||''}catch{}
+function controls(){
+  $('camera').disabled=opening;$('flip').disabled=!stream||opening;
+  $('scan').disabled=!stream||busy||opening||auto;
+  $('auto').disabled=!stream||!connection||!connection.ready||!$('consent').checked||opening||(busy&&!auto);
+  $('auto').textContent=auto?'Stop auto analysis':'Start auto analysis';
+  $('disconnect').disabled=!connection&&!busy;
+  $('connection').textContent=connection?(connection.ready?'AI connected':'AI disabled'):'Local only';
+  $('connection').classList.toggle('ready',!!connection?.ready);
+}
+function haltAuto(){auto=false;clearTimeout(timer);timer=null;controls()}
+function cancel(){revision++;requestId++;controller?.abort();controller=null;busy=false;haltAuto()}
+function stopCamera(){
+  cameraGeneration++;cancel();opening=false;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;v.hidden=true;$('placeholder').hidden=false;$('aim').hidden=true;$('camstate').hidden=true;$('camera').textContent='Start camera';controls();
+}
+async function startCamera(){
+  stopCamera();let gen=cameraGeneration;opening=true;controls();
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access needs HTTPS and browser permission.');
+    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
+    if(gen!==cameraGeneration){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;v.srcObject=s;await v.play();if(gen!==cameraGeneration)return;
+    v.hidden=false;$('placeholder').hidden=true;$('aim').hidden=false;$('camstate').hidden=false;$('camera').textContent='Stop camera';
+    for(const track of s.getVideoTracks())track.onended=()=>{if(stream===s){stopCamera();note('Camera ended. Restart to continue.')}};
+    note('Camera live. Aim at one object, then scan.');
+  }catch(e){if(gen===cameraGeneration){stopCamera();note('Camera unavailable: '+e.message)}}
+  finally{if(gen===cameraGeneration){opening=false;controls()}}
+}
+$('camera').onclick=()=>{if(stream){stopCamera();note('Camera stopped.')}else startCamera()};
+$('flip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCamera()};
+function setMode(m){if(m==='manual')haltAuto();mode=m;$('manual').classList.toggle('active',m==='manual');$('live').classList.toggle('active',m==='live');$('manual').setAttribute('aria-pressed',String(m==='manual'));$('live').setAttribute('aria-pressed',String(m==='live'));$('liveControls').hidden=m!=='live';controls()}
+$('manual').onclick=()=>setMode('manual');$('live').onclick=()=>setMode('live');
+function workerURL(){const u=new URL($('endpoint').value.trim());if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')||u.username||u.password||u.pathname!=='/'||u.search||u.hash||u.port)throw Error('Enter the root HTTPS workers.dev URL.');return u.origin}
+function forget(){cancel();connection=null;$('token').value='';controls()}
+$('disconnect').onclick=()=>{forget();note('AI disconnected; camera remains local.')};
+$('consent').onchange=()=>{if(!$('consent').checked){forget();note('Consent withdrawn. AI disconnected.')}controls()};
+$('connect').onclick=async()=>{
+  cancel();connection=null;controls();
+  if(!$('consent').checked){note('Confirm frame sharing and API usage first.');return}
+  let endpoint;try{endpoint=workerURL()}catch(e){note(e.message||'Invalid Worker URL.');return}
+  const token=$('token').value.trim();if(token.length<32||token.startsWith('sk-')){note('Use your separate scanner token (32+ characters), not your OpenAI key.');return}
+  const rev=revision;$('connect').disabled=true;
+  try{
+    const response=await fetch(endpoint+'/health',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(10000)});
+    const data=await response.json();if(!response.ok)throw Error(data.error||'Connection failed');
+    if(rev!==revision)return;
+    connection={endpoint,token,ready:data.ready===true};$('token').value='';
+    try{localStorage.setItem('scanner-worker-url',endpoint)}catch{}
+    note(data.ready?'AI connected · '+data.model+' · '+data.dailyLimit+' attempts/day.':'Backend reachable. AI is disabled by the owner.');
+    if(data.ready)$('setup').open=false;
+  }catch(e){if(rev===revision)note('Could not connect: '+e.message)}
+  finally{$('connect').disabled=false;controls()}
+};
+function capture(){
+  if(!v.videoWidth||!v.videoHeight)throw Error('Camera is not ready.');
+  const c=document.createElement('canvas');const s=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);let data=c.toDataURL('image/jpeg',.78);if(data.length>1300000)data=c.toDataURL('image/jpeg',.5);
+  if(data.length>1300000)throw Error('Frame too large. Try again.');return data;
+}
+function showLocal(data){$('snapshot').src=data;$('itemHead').hidden=false;$('title').textContent='Frame captured';$('scanTime').textContent=new Date().toLocaleTimeString();$('confidence').textContent='Not analyzed';$('details').hidden=true;$('empty').hidden=true}
+function resetResearch(){$('query').value='';marketLinks();for(const id of ['buy','low','high'])$(id).value='';calc()}
+function display(item,data){
+  showLocal(data);$('title').textContent=item.title||'Unknown';$('confidence').textContent=item.confidence+' confidence';$('details').hidden=false;$('metrics').replaceChildren();
+  for(const [label,value] of [['Brand',item.brand],['Model',item.model],['Category',item.category],['Era',item.era],['Visible condition',item.condition]]){
+    const div=document.createElement('div');div.className='metric';const s=document.createElement('span');s.textContent=label;const b=document.createElement('b');b.textContent=value||'Unknown';div.append(s,b);$('metrics').append(div);
+  }
+  $('evidence').textContent=item.evidence;$('next').textContent=item.next_check;$('query').value=item.search_query||'';marketLinks();
+}
+async function scan(){
+  if(!stream||busy)return false;
+  if(connection?.ready&&Date.now()-lastAttempt<15000){note('Wait 15 seconds between AI scans.');return false}
+  try{image=capture()}catch(e){note(e.message);haltAuto();return false}
+  resetResearch();showLocal(image);
+  if(!connection?.ready||!$('consent').checked){note('Frame captured locally. Connect AI to identify it.');return false}
+  let id=++requestId;const frame=image;const conn=connection;busy=true;lastAttempt=Date.now();controller=new AbortController();const ownController=controller;let timeout=setTimeout(()=>ownController.abort(),55000);controls();note('Analyzing frame…');
+  try{
+    const resp=await fetch(conn.endpoint+'/analyze',{method:'POST',headers:{Authorization:'Bearer '+conn.token,'Content-Type':'application/json'},body:JSON.stringify({image:frame}),signal:ownController.signal});
+    const result=await resp.json();if(id!==requestId)return false;
+    if(!resp.ok)throw Error(result.error||'Analysis failed');
+    if(!result.item)throw Error('Missing result');
+    display(result.item,frame);note('Identification complete · '+result.remaining+' AI attempts left today.');if(result.remaining===0)haltAuto();return true;
+  }catch(e){if(id===requestId){note('Analysis stopped: '+e.message);haltAuto()}return false}
+  finally{clearTimeout(timeout);if(id===requestId){busy=false;controller=null;controls()}}
+}
+$('scan').onclick=()=>scan();
+async function loop(){
+  if(!auto||document.hidden||!stream)return;
+  const ok=await scan();
+  if(auto&&ok)timer=setTimeout(loop,20000);else haltAuto();
+}
+$('auto').onclick=()=>{
+ if(auto){cancel();note('Auto analysis stopped. A submitted API request may still count.');return}
+ if(!connection?.ready||!stream||!$('consent').checked)return;
+ auto=true;controls();const wait=Math.max(0,15000-(Date.now()-lastAttempt));timer=setTimeout(loop,wait);note('Auto analysis enabled.');
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCamera();note('Camera and auto analysis paused while app is hidden.')}});
+window.addEventListener('pagehide',()=>{stopCamera();forget()});
+function marketLinks(){
+ const q=$('query').value.trim();const links=$('links');links.replaceChildren();links.hidden=!q;if(!q)return;
+ const encoded=encodeURIComponent(q);
+ const items=[['eBay sold listings','https://www.ebay.com/sch/i.html?_nkw='+encoded+'&LH_Sold=1&LH_Complete=1'],['eBay active','https://www.ebay.com/sch/i.html?_nkw='+encoded],['KupujemProdajem search','https://www.google.com/search?q='+encodeURIComponent('site:kupujemprodajem.com '+q)],['Limundo search','https://www.google.com/search?q='+encodeURIComponent('site:limundo.com '+q)],['Catawiki search','https://www.google.com/search?q='+encodeURIComponent('site:catawiki.com '+q)]];
+ for(const [text,url] of items){const a=document.createElement('a');a.textContent=text;a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a)}
+}
+$('query').oninput=marketLinks;
+function calc(){
+ const ids=['buy','rate','low','high','fees'];const val=ids.map(id=>$(id).value===''?NaN:Number($(id).value));const [buy,rate,low,high,fees]=val;const out=$('priceout');out.replaceChildren();
+ if(val.some(x=>!Number.isFinite(x)||x<0)||rate<=0||high<low){out.textContent='Enter valid asking price, exchange rate, low/high comparable prices and fees.';return}
+ const eur=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n),rsd=n=>new Intl.NumberFormat('en-RS',{maximumFractionDigits:0}).format(n)+' RSD';
+ const p=document.createElement('div');p.className='price';p.textContent=eur(low)+' – '+eur(high);const r=document.createElement('div');r.textContent=rsd(low*rate)+' – '+rsd(high*rate);
+ const profit=document.createElement('p');profit.textContent='Potential net profit: '+rsd(low*rate-buy-fees)+' to '+rsd(high*rate-buy-fees)+' ('+eur(low-(buy+fees)/rate)+' to '+eur(high-(buy+fees)/rate)+')';
+ out.append(p,r,profit);
+}
+for(const id of ['buy','rate','low','high','fees'])$(id).oninput=calc;
+controls();
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "name": "wolfscan-market-scanner",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "AI_ENABLED": "false",
+    "OPENAI_MODEL": "gpt-5.4-mini",
+    "DAILY_LIMIT": "20"
+  },
+  "durable_objects": {"bindings": [{"name":"QUOTA","class_name":"ScanQuota"}]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["ScanQuota"]}]
+}
